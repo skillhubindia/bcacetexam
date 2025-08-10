@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BCA- CET Exam</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0502E3;
+        }
+        .container {
+            max-width: 960px;
+        }
+        .section-nav button {
+            transition: all 0.2s;
+        }
+        .section-nav button.active {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            background-color: #3b82f6;
+            color: black;
+            transform: scale(1.05);
+        }
+        .options label {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .options label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        input[type="radio"]:checked + span {
+            font-weight: bold;
+            color: #1d4ed8;
+        }
+        #result-container {
+            display: none;
+        }
+        .pass {
+            color: #10b981;
+        }
+        .fail {
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="exam-container" class="bg-white p-6 md:p-10 rounded-xl shadow-2xl w-full container">
+        <div class="flex justify-between items-center mb-6 border-b pb-4">
+            <h1 class="text-4xl md:text-4xl font-bold text-gray-800">BCA CET-Exam </h1> <img src="logo.png" alt="Girl in a jacket" width="200" height="500">
+            <div id="timer" class="text-xl md:text-2xl font-bold text-red-600 bg-red-100 px-4 py-2 rounded-lg shadow">60:00</div><section id="contact">
+  <h2>Programme Coordinator</h2>
+  <p><strong>Prof. Pratik. B. Lomate.</strong><br>
+     Email: <a href="mailto:bca@ignou.ac.in">bca@ignou.ac.in</a></p>
+  <a href="https://ignouadmission.samarth.edu.in" class="apply-btn" target="_blank">Apply Now on Samarth Portal</a>
+</section>
+        </div>
+
+        <!-- Section Navigation Tabs -->
+        <div class="section-nav flex flex-wrap justify-center gap-2 mb-6">
+            <button class="px-4 py-2 rounded-full text-sm font-semibold text-gray-600 bg-gray-200" data-section="0">Computer Basics</button>
+            <button class="px-4 py-2 rounded-full text-sm font-semibold text-gray-600 bg-gray-200" data-section="1">English Grammar</button>
+            <button class="px-4 py-2 rounded-full text-sm font-semibold text-gray-600 bg-gray-200" data-section="2">Mathematics</button>
+            <button class="px-4 py-2 rounded-full text-sm font-semibold text-gray-600 bg-gray-200" data-section="3">General Knowledge</button>
+        </div>
+
+        <!-- Question Display Area -->
+        <div id="question-display" class="min-h-[250px] mb-6">
+            <div id="loading" class="text-center text-gray-500 text-lg">Loading exam...</div>
+        </div>
+        
+        <!-- Navigation Buttons -->
+        <div class="flex justify-between mt-6">
+            <button id="prevBtn" class="bg-gray-500 text-white font-semibold py-2 px-6 rounded-full shadow-lg hover:bg-gray-600 transition-all">
+                <i class="fas fa-arrow-left mr-2"></i>Previous
+            </button>
+            <button id="nextBtn" class="bg-blue-500 text-white font-semibold py-2 px-6 rounded-full shadow-lg hover:bg-blue-600 transition-all">
+                Next<i class="fas fa-arrow-right ml-2"></i>
+            </button>
+            <button id="submitBtn" class="bg-green-500 text-white font-semibold py-2 px-6 rounded-full shadow-lg hover:bg-green-600 transition-all hidden">
+                Submit Exam
+            </button>
+        </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div id="result-container" class="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md text-center">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Exam Finished!</h2>
+            <p class="text-lg mb-2">Your Score: <span id="final-score" class="font-bold text-green-600"></span> / 100</p>
+            <p id="pass-fail-message" class="text-2xl font-bold mb-6"></p>
+            <button onclick="window.location.reload()" class="bg-blue-500 text-white font-semibold py-2 px-6 rounded-full shadow-lg hover:bg-blue-600 transition-all">
+                Try Again
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // All exam data, including questions, options, and correct answers
+            const examData = [
+                // Section 1: Computer Basics
+                {
+                    sectionTitle: "Computer Basics",
+                    questions: [
+                        { text: "What does CPU stand for?", options: ["Central Process Unit", "Computer Personal Unit", "Central Processing Unit", "Central Program Unit"], answer: 2 },
+                        { text: "Which of the following is an input device?", options: ["Monitor", "Printer", "Keyboard", "Speaker"], answer: 2 },
+                        { text: "What is a byte?", options: ["A single digit (0 or 1)", "8 bits", "1024 kilobytes", "A type of computer virus"], answer: 1 },
+                        { text: "The brain of the computer is the:", options: ["RAM", "ROM", "CPU", "Hard Drive"], answer: 2 },
+                        { text: "What does www stand for?", options: ["World Wide Web", "World Wide Wire", "Web Wide World", "World With Web"], answer: 0 },
+                        { text: "Which of the following is a storage device?", options: ["Mouse", "CPU", "Monitor", "Hard Disk"], answer: 3 },
+                        { text: "What is an operating system?", options: ["A type of application software", "A computer language", "Software that manages computer hardware and software resources", "A hardware component"], answer: 2 },
+                        { text: "The term 'gigabyte' refers to approximately:", options: ["One thousand bytes", "One million bytes", "One billion bytes", "One thousand bits"], answer: 2 },
+                        { text: "What is a firewall?", options: ["A type of virus", "A security system that protects a network from unauthorized access", "A physical wall in a data center", "A software program for creating websites"], answer: 1 },
+                        { text: "What does HTML stand for?", options: ["Hyper Text Makeup Language", "Hyperlink and Text Markup Language", "Hyper Text Markup Language", "Home Tool Markup Language"], answer: 2 },
+                        { text: "Which of these is a web browser?", options: ["Microsoft Word", "Google Chrome", "Adobe Photoshop", "Microsoft Excel"], answer: 1 },
+                        { text: "The main circuit board of a computer is called the:", options: ["Hard Drive", "RAM", "Motherboard", "CPU"], answer: 2 },
+                        { text: "What is a pixel?", options: ["A type of computer font", "The smallest unit of a digital image or graphic", "A computer virus", "A type of cable"], answer: 1 },
+                        { text: "What does RAM stand for?", options: ["Random Access Memory", "Readily Available Memory", "Randomly Accessed Mainframe", "Remote Access Module"], answer: 0 },
+                        { text: "What is the function of a router?", options: ["To display images on a screen", "To connect multiple computers to the internet", "To store data permanently", "To process calculations"], answer: 1 },
+                        { text: "What is a 'cookie' in computing?", options: ["A type of computer game", "A small piece of data sent from a website and stored on a user's computer", "A program for baking", "A part of the computer's hardware"], answer: 1 },
+                        { text: "What does the term 'URL' stand for?", options: ["Uniform Resource Locator", "Universal Remote Link", "United Resource Language", "User Registration Login"], answer: 0 },
+                        { text: "Which of these is an example of application software?", options: ["Windows 10", "macOS", "Microsoft Word", "Linux"], answer: 2 },
+                        { text: "What is a 'phishing' attack?", options: ["A type of virus", "A technique used to trick users into revealing personal information", "A method of debugging software", "A physical attack on a computer"], answer: 1 },
+                        { text: "What is a GUI?", options: ["General User Interface", "Graphical User Interaction", "Graphical User Interface", "Generic User Interface"], answer: 2 },
+                        { text: "A computer virus is:", options: ["A hardware component", "A type of anti-virus software", "A malicious software program that attaches to another program", "A file format"], answer: 2 },
+                        { text: "What is the process of starting or restarting a computer called?", options: ["Formatting", "Rebooting", "Archiving", "Compiling"], answer: 1 },
+                        { text: "Which of the following is a volatile memory?", options: ["Hard Disk Drive", "SSD", "RAM", "ROM"], answer: 2 },
+                        { text: "What is a database?", options: ["A program for creating websites", "An organized collection of structured information", "A type of computer game", "A security software"], answer: 1 },
+                        { text: "The full form of LAN is:", options: ["Local Area Network", "Long Area Network", "Linked Area Network", "Limited Access Network"], answer: 0 },
+                    ]
+                },
+                // Section 2: English Grammar
+                {
+                    sectionTitle: "English Grammar",
+                    questions: [
+                        { text: "Identify the noun in the following sentence: 'The cat sat on the mat.'", options: ["sat", "on", "The", "cat"], answer: 3 },
+                        { text: "Choose the correct pronoun to complete the sentence: 'She gave the book to _____.'", options: ["he", "her", "them", "their"], answer: 1 },
+                        { text: "Which of these is a verb?", options: ["table", "happy", "run", "blue"], answer: 2 },
+                        { text: "Choose the correct form of the verb: 'He _____ to the store yesterday.'", options: ["go", "goes", "went", "going"], answer: 2 },
+                        { text: "Identify the adjective in the sentence: 'The big dog barked loudly.'", options: ["dog", "barked", "loudly", "big"], answer: 3 },
+                        { text: "Which sentence uses the correct punctuation?", options: ["She said, \"I am coming.\"", "She said \"I am coming\".", "She said \"I am coming,\"","She said: \"I am coming.\""], answer: 0 },
+                        { text: "What is a synonym for 'happy'?", options: ["sad", "joyful", "angry", "tired"], answer: 1 },
+                        { text: "Identify the preposition in the sentence: 'The book is on the shelf.'", options: ["book", "on", "shelf", "the"], answer: 1 },
+                        { text: "Choose the correct article: 'I saw _____ elephant.'", options: ["a", "an", "the", "none of the above"], answer: 1 },
+                        { text: "Which of these is a conjunction?", options: ["under", "quickly", "but", "tree"], answer: 2 },
+                        { text: "Choose the correct spelling:", options: ["seperate", "separate", "seperatte", "seprate"], answer: 1 },
+                        { text: "The plural of 'child' is:", options: ["childs", "children", "childes", "childrens"], answer: 1 },
+                        { text: "What is the past tense of 'eat'?", options: ["eated", "ate", "eaten", "eat"], answer: 1 },
+                        { text: "Identify the adverb in the sentence: 'He spoke softly.'", options: ["He", "spoke", "softly", "the"], answer: 2 },
+                        { text: "Complete the sentence with the correct word: 'I have _____ friends.'", options: ["much", "many", "any", "little"], answer: 1 },
+                        { text: "Which of these is a collective noun?", options: ["book", "chair", "team", "water"], answer: 2 },
+                        { text: "Choose the correct form of the verb: 'They _____ playing soccer now.'", options: ["is", "was", "are", "be"], answer: 2 },
+                        { text: "What is the superlative form of 'good'?", options: ["gooder", "more good", "best", "goodest"], answer: 2 },
+                        { text: "Identify the antonym for 'fast'.", options: ["quick", "speedy", "slow", "rapid"], answer: 2 },
+                        { text: "Which sentence is in the present perfect tense?", options: ["He is walking to school.", "He walked to school yesterday.", "He has walked to school.", "He will walk to school."], answer: 2 },
+                        { text: "Choose the sentence with a comma used correctly.", options: ["I like apples, oranges, and bananas.", "I like apples oranges and bananas.", "I like apples oranges, and bananas.", "I like apples, oranges and bananas."], answer: 0 },
+                        { text: "The word 'beautiful' is a(n):", options: ["noun", "verb", "adjective", "adverb"], answer: 2 },
+                        { text: "Which of the following is a homophone for 'their'?", options: ["there", "than", "they", "thus"], answer: 0 },
+                        { text: "What is a sentence fragment?", options: ["A complete sentence", "A group of words that lacks a subject or a verb and does not express a complete thought", "A long sentence", "A type of punctuation mark"], answer: 1 },
+                        { text: "The correct spelling is:", options: ["neccesary", "necesary", "necessary", "necessery"], answer: 2 },
+                    ]
+                },
+                // Section 3: Mathematics
+                {
+                    sectionTitle: "Mathematics",
+                    questions: [
+                        { text: "What is the value of 5 x 8?", options: ["35", "40", "45", "50"], answer: 1 },
+                        { text: "Solve for x: $x + 7 = 15$", options: ["5", "8", "12", "22"], answer: 1 },
+                        { text: "What is the area of a rectangle with a length of 5 cm and a width of 3 cm?", options: ["8 cm²", "15 cm²", "16 cm", "15 cm"], answer: 1 },
+                        { text: "What is 25% of 100?", options: ["10", "20", "25", "50"], answer: 2 },
+                        { text: "Calculate the perimeter of a square with a side length of 4 inches.", options: ["4 inches", "8 inches", "16 inches", "12 inches"], answer: 2 },
+                        { text: "Which of the following is a prime number?", options: ["9", "12", "13", "15"], answer: 2 },
+                        { text: "What is the next number in the sequence: 2, 4, 6, 8, ...?", options: ["9", "10", "12", "11"], answer: 1 },
+                        { text: "Simplify the fraction: $\\frac{10}{20}$", options: ["$\\frac{1}{10}$", "$\\frac{2}{4}$", "$\\frac{1}{2}$", "$\\frac{5}{10}$"], answer: 2 },
+                        { text: "What is the square root of 64?", options: ["6", "7", "8", "9"], answer: 2 },
+                        { text: "What is 7 + 3 x 2?", options: ["20", "13", "14", "21"], answer: 1 },
+                        { text: "How many sides does a triangle have?", options: ["2", "3", "4", "5"], answer: 1 },
+                        { text: "A car travels at a speed of 60 miles per hour. How long will it take to travel 120 miles?", options: ["1 hour", "2 hours", "3 hours", "4 hours"], answer: 1 },
+                        { text: "What is the value of $\\pi$ (pi) to two decimal places?", options: ["3.14", "3.15", "3.1", "3.141"], answer: 0 },
+                        { text: "What is the lowest common multiple (LCM) of 4 and 6?", options: ["2", "12", "24", "6"], answer: 1 },
+                        { text: "What is the sum of the angles in a triangle?", options: ["90 degrees", "180 degrees", "270 degrees", "360 degrees"], answer: 1 },
+                        { text: "What is the median of the following set of numbers: 2, 5, 8, 1, 4?", options: ["2", "5", "4", "8"], answer: 2 },
+                        { text: "What is 0.5 as a fraction?", options: ["$\\frac{1}{5}$", "$\\frac{1}{2}$", "$\\frac{5}{100}$", "$\\frac{1}{10}$"], answer: 1 },
+                        { text: "How many millimeters are in a centimeter?", options: ["1", "10", "100", "1000"], answer: 1 },
+                        { text: "Solve: $(-5) + 3$", options: ["2", "-2", "8", "-8"], answer: 1 },
+                        { text: "What is the circumference of a circle with a radius of 7 cm? (Use $\\pi \\approx \\frac{22}{7}$)", options: ["14 cm", "22 cm", "44 cm", "49 cm"], answer: 2 },
+                        { text: "What is the greatest common divisor (GCD) of 12 and 18?", options: ["2", "3", "6", "12"], answer: 2 },
+                        { text: "What is 10 cubed ($10^3$)?", options: ["30", "100", "1000", "10000"], answer: 2 },
+                        { text: "If a shirt costs $20 and is on sale for 50% off, what is the new price?", options: ["$5", "$10", "$15", "$20"], answer: 1 },
+                        { text: "A cube has how many faces?", options: ["4", "6", "8", "12"], answer: 1 },
+                        { text: "What is the range of the following data set: 10, 5, 20, 15, 25?", options: ["5", "10", "15", "20"], answer: 3 },
+                    ]
+                },
+                // Section 4: General Knowledge
+                {
+                    sectionTitle: "General Knowledge",
+                    questions: [
+                        { text: "What is the capital city of France?", options: ["Rome", "London", "Berlin", "Paris"], answer: 3 },
+                        { text: "Who wrote the play \"Romeo and Juliet\"?", options: ["Charles Dickens", "William Shakespeare", "Jane Austen", "Mark Twain"], answer: 1 },
+                        { text: "What is the largest ocean on Earth?", options: ["Atlantic Ocean", "Indian Ocean", "Pacific Ocean", "Arctic Ocean"], answer: 2 },
+                        { text: "What is the chemical symbol for water?", options: ["$H_2O$", "$CO_2$", "$NaCl$", "$O_2$"], answer: 0 },
+                        { text: "Who was the first person to walk on the moon?", options: ["Buzz Aldrin", "Yuri Gagarin", "Neil Armstrong", "John Glenn"], answer: 2 },
+                        { text: "Which planet is known as the \"Red Planet\"?", options: ["Jupiter", "Mars", "Venus", "Saturn"], answer: 1 },
+                        { text: "What is the currency of Japan?", options: ["Euro", "Dollar", "Yen", "Pound"], answer: 2 },
+                        { text: "In which year did the Titanic sink?", options: ["1905", "1912", "1918", "1925"], answer: 1 },
+                        { text: "What is the largest land animal?", options: ["Giraffe", "Elephant", "Blue Whale", "Rhinoceros"], answer: 1 },
+                        { text: "What is the name of the longest river in the world?", options: ["Nile River", "Amazon River", "Yangtze River", "Mississippi River"], answer: 0 },
+                        { text: "Who painted the Mona Lisa?", options: ["Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Claude Monet"], answer: 2 },
+                        { text: "What is the tallest mountain in the world?", options: ["K2", "Mount Everest", "Mount Kilimanjaro", "Mount Fuji"], answer: 1 },
+                        { text: "What is the main gas that makes up the Earth's atmosphere?", options: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Hydrogen"], answer: 2 },
+                        { text: "What is a group of lions called?", options: ["Herd", "Pack", "Pride", "School"], answer: 2 },
+                        { text: "What is the capital of Australia?", options: ["Sydney", "Melbourne", "Canberra", "Brisbane"], answer: 2 },
+                        { text: "Who is the current Secretary-General of the United Nations?", options: ["Ban Ki-moon", "António Guterres", "Kofi Annan", "Boutros Boutros-Ghali"], answer: 1 },
+                        { text: "What is the largest desert in the world?", options: ["Sahara Desert", "Gobi Desert", "Antarctic Polar Desert", "Arabian Desert"], answer: 2 },
+                        { text: "Which country is famous for the Great Wall?", options: ["India", "China", "Japan", "Egypt"], answer: 1 },
+                        { text: "How many continents are there in the world?", options: ["5", "6", "7", "8"], answer: 2 },
+                        { text: "What is the smallest country in the world?", options: ["Monaco", "Vatican City", "San Marino", "Liechtenstein"], answer: 1 },
+                        { text: "What is the powerhouse of the cell?", options: ["Nucleus", "Ribosome", "Mitochondria", "Cytoplasm"], answer: 2 },
+                        { text: "What is the process by which plants make their own food?", options: ["Respiration", "Photosynthesis", "Transpiration", "Germination"], answer: 1 },
+                        { text: "Who discovered penicillin?", options: ["Louis Pasteur", "Alexander Fleming", "Marie Curie", "Isaac Newton"], answer: 1 },
+                        { text: "What is the longest bone in the human body?", options: ["Humerus", "Femur", "Tibia", "Ulna"], answer: 1 },
+                        { text: "What is the capital of Canada?", options: ["Toronto", "Vancouver", "Ottawa", "Montreal"], answer: 2 },
+                    ]
+                }
+            ];
+
+            let currentQuestionIndex = 0;
+            let userAnswers = new Array(100).fill(null);
+            let timerInterval;
+
+            const questionDisplay = document.getElementById('question-display');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            const timerEl = document.getElementById('timer');
+            const sectionNav = document.querySelector('.section-nav');
+            const resultContainer = document.getElementById('result-container');
+            const finalScoreEl = document.getElementById('final-score');
+            const passFailMessageEl = document.getElementById('pass-fail-message');
+            
+            // Function to render the current question
+            function renderQuestion() {
+                const sectionIndex = Math.floor(currentQuestionIndex / 25);
+                const questionInSectionIndex = currentQuestionIndex % 25;
+                const sectionData = examData[sectionIndex];
+                const questionData = sectionData.questions[questionInSectionIndex];
+
+                // Update section navigation highlight
+                document.querySelectorAll('.section-nav button').forEach(button => {
+                    button.classList.remove('active');
+                    if (parseInt(button.dataset.section) === sectionIndex) {
+                        button.classList.add('active');
+                    }
+                });
+				
+
+                // Construct question HTML
+                let questionHtml = `
+                    <div class="mb-4">
+                        <span class="text-sm font-semibold text-gray-500">Section: ${sectionData.sectionTitle}</span>
+                        <h3 class="text-xl font-semibold text-gray-700 mt-1">Question ${currentQuestionIndex + 1} of 100</h3>
+                    </div>
+                    <div class="bg-gray-100 p-6 rounded-lg shadow-inner">
+                        <p class="text-lg font-medium text-gray-900 mb-4">${questionData.text}</p>
+                        <div class="options space-y-3">
+                            ${questionData.options.map((option, index) => `
+                                <label class="block p-4 border rounded-md bg-white hover:bg-gray-50">
+                                    <input type="radio" name="q${currentQuestionIndex}" value="${index}" class="mr-3" ${userAnswers[currentQuestionIndex] === index ? 'checked' : ''}>
+                                    <span>${option}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                questionDisplay.innerHTML = questionHtml;
+
+                // Update navigation button visibility
+                prevBtn.classList.toggle('hidden', currentQuestionIndex === 0);
+                nextBtn.classList.toggle('hidden', currentQuestionIndex === 99);
+                submitBtn.classList.toggle('hidden', currentQuestionIndex !== 99);
+
+                // Add event listener for options to save the answer
+                document.querySelectorAll(`input[name="q${currentQuestionIndex}"]`).forEach(input => {
+                    input.addEventListener('change', (e) => {
+                        userAnswers[currentQuestionIndex] = parseInt(e.target.value);
+                    });
+                });
+            }
+
+            // Function to handle moving to the next question
+            function nextQuestion() {
+                if (currentQuestionIndex < 99) {
+                    currentQuestionIndex++;
+                    renderQuestion();
+                }
+            }
+
+            // Function to handle moving to the previous question
+            function prevQuestion() {
+                if (currentQuestionIndex > 0) {
+                    currentQuestionIndex--;
+                    renderQuestion();
+                }
+            }
+
+            // Function to submit the exam
+            function submitExam() {
+                clearInterval(timerInterval);
+                let score = 0;
+                for (let i = 0; i < examData.length; i++) {
+                    const sectionQuestions = examData[i].questions;
+                    for (let j = 0; j < sectionQuestions.length; j++) {
+                        const questionIndex = i * 25 + j;
+                        if (userAnswers[questionIndex] === sectionQuestions[j].answer) {
+                            score++;
+                        }
+                    }
+                }
+
+                // Display results
+                resultContainer.style.display = 'flex';
+                finalScoreEl.textContent = score;
+                if (score >= 40) { // Pass mark is 40%
+                    passFailMessageEl.textContent = "Congratulations! You Passed!";
+                    passFailMessageEl.classList.add('pass');
+                    passFailMessageEl.classList.remove('fail');
+                } else {
+                    passFailMessageEl.textContent = "Sorry, you did not pass.";
+                    passFailMessageEl.classList.add('fail');
+                    passFailMessageEl.classList.remove('pass');
+                }
+
+                document.getElementById('exam-container').style.display = 'none';
+            }
+
+            // Timer function
+            function startTimer() {
+                let minutes = 60;
+                let seconds = 0;
+                timerInterval = setInterval(() => {
+                    if (seconds === 0) {
+                        if (minutes === 0) {
+                            clearInterval(timerInterval);
+                            submitExam();
+                            return;
+                        }
+                        minutes--;
+                        seconds = 59;
+                    } else {
+                        seconds--;
+                    }
+                    const formattedMinutes = String(minutes).padStart(2, '0');
+                    const formattedSeconds = String(seconds).padStart(2, '0');
+                    timerEl.textContent = `${formattedMinutes}:${formattedSeconds}`;
+                }, 1000);
+            }
+
+            // Event listeners for navigation
+            nextBtn.addEventListener('click', nextQuestion);
+            prevBtn.addEventListener('click', prevQuestion);
+            submitBtn.addEventListener('click', submitExam);
+            
+            // Event listeners for section navigation tabs
+            document.querySelectorAll('.section-nav button').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const sectionIndex = parseInt(e.target.dataset.section);
+                    currentQuestionIndex = sectionIndex * 25;
+                    renderQuestion();
+                });
+            });
+
+            // Initial setup
+            renderQuestion();
+            startTimer();
+        });
+    </script>
+
+</body>
+</html>
